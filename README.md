@@ -1,6 +1,6 @@
 # SeniorCare public demonstration
 
-A caregiver-awareness research prototype. All activity examples and model
+A caregiver-awareness research prototype. The dashboard includes 12 selectable synthetic profiles. All activity examples and model
 training data in this public version are synthetic. This version contains no
 participant recordings or models trained on participant data.
 

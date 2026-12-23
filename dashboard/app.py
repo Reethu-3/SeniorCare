@@ -143,7 +143,7 @@ with st.sidebar:
         activity = load("activity.csv")
         activity["activity"] = activity.activity.astype(str).str.upper().map(NAMES)
         energy, clusters = load("energy.csv"), load("clusters.csv")
-    people = sorted(activity.subject_id.unique().tolist())[:2]
+    people = sorted(activity.subject_id.unique().tolist())
     if not people:
         st.info("No activity recordings available.")
         st.stop()
@@ -151,7 +151,7 @@ with st.sidebar:
     person = st.selectbox("Select person", people, format_func=lambda p: person_names[p],
                           on_change=lambda: st.session_state.pop("quick_answer", None))
     person_name = person_names[person]
-    st.caption("Research prototype · Human review required")
+    st.caption(f"{len(people)} synthetic profiles · Human review required")
 
 top_a, top_b = st.columns([5, 1], vertical_alignment="center")
 top_a.caption("SeniorCare / " + view)
