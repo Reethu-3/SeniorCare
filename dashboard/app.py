@@ -115,6 +115,11 @@ def navigate(view):
     st.session_state.active_view = view
 
 
+def select_person(person_id):
+    st.session_state.selected_person = person_id
+    st.session_state.pop("quick_answer", None)
+
+
 with st.sidebar:
     st.markdown('<div class="brand"><span class="mark">✳</span> SeniorCare</div>', unsafe_allow_html=True)
     st.caption("Synthetic demonstration workspace")
@@ -148,7 +153,7 @@ with st.sidebar:
         st.info("No activity recordings available.")
         st.stop()
     person_names = {pid: f"Person {i}" for i, pid in enumerate(people, start=1)}
-    person = st.selectbox("Select person", people, format_func=lambda p: person_names[p],
+    person = st.selectbox("Select person", people, format_func=lambda p: person_names[p], key="selected_person",
                           on_change=lambda: st.session_state.pop("quick_answer", None))
     person_name = person_names[person]
     st.caption(f"{len(people)} synthetic profiles · Human review required")
@@ -274,6 +279,17 @@ def run_quick_navigator():
 
 if view == "Care overview":
     hero("Activity overview", f"{person_name} · Movement patterns and caregiver review", "Caregiver workspace")
+    with st.container(border=True):
+        st.subheader("People directory")
+        st.caption("Select any of the 12 synthetic profiles to explore their dashboard.")
+        for start in range(0, len(people), 4):
+            columns = st.columns(4)
+            for column, pid in zip(columns, people[start:start + 4]):
+                matches = clusters.loc[clusters.subject_id == pid, "cluster_name"]
+                group_name = str(matches.iloc[0]) if len(matches) else "Mixed"
+                column.button(f"{person_names[pid]} · {group_name}", key=f"directory_{pid}",
+                              type="primary" if pid == person else "secondary", width="stretch",
+                              on_click=select_person, args=(pid,))
     with st.form("quick_navigator", border=True):
         st.text_input("Quick navigator", placeholder="Ask about walking or open a workspace…",
                       key="quick_query", label_visibility="collapsed")
